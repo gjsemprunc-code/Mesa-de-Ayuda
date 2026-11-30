@@ -619,7 +619,7 @@ body.solo-lectura .workspace{grid-template-columns:1fr}
       <h1>Mesa de ayuda</h1>
       <p>Soporte informático del Ministerio de Ciencia, Tecnología, Conocimiento e Innovación. Crea tus solicitudes y hazles seguimiento en un solo lugar.</p>
       <div id="acceso-error"></div>
-      <button class="gbtn" id="btn-entrar"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg> Ingresa con tu cuenta institucional</button>
+      <button class="gbtn" id="btn-entrar"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg> Entrar con Google</button>
       <div class="gnote">Entra con tu cuenta institucional para crear o revisar tus solicitudes.</div>
     </div>
     <div id="consola" class="gcard" aria-hidden="true">
@@ -1002,7 +1002,6 @@ body.solo-lectura .workspace{grid-template-columns:1fr}
       que define en qué área trabaja. El <b>cargo</b> es solo descriptivo.
       Quien no esté en esta lista entra al portal de solicitudes.
     </p>
-    <datalist id="l-cargos"></datalist>
     <table class="tabla-usuarios">
       <thead><tr><th>Persona</th><th>Cargo</th><th>Perfil</th><th>Nivel</th>
         <th>Estado</th><th></th></tr></thead>
@@ -1011,7 +1010,7 @@ body.solo-lectura .workspace{grid-template-columns:1fr}
     <div class="nuevo-usuario" style="grid-template-columns:1fr 1fr 1fr auto auto auto">
       <input type="text" id="u-nombre" placeholder="Nombre">
       <input type="text" id="u-correo" placeholder="correo@minciencia.gob.cl">
-      <input type="text" id="u-cargo" placeholder="Cargo" list="l-cargos">
+      <select id="u-cargo" title="Cargo"></select>
       <select id="u-perfil"></select>
       <select id="u-nivel"><option value="1">Nivel 1</option><option value="2">Nivel 2</option></select>
       <button id="u-agregar">Agregar</button>
@@ -3513,12 +3512,35 @@ async function guardarListas(){
   aviso("Horario y unidades actualizados");
 }
 
-function poblarCargos(){
-  var dl=$("#l-cargos"); dl.innerHTML="";
-  var vistos={};
+function listaCargos(){
+  var vistos={}, out=[];
   CARGOS_BASE.concat(estado.usuarios.map(function(u){return u.cargo;})).forEach(function(c){
-    if(c && !vistos[c.toLowerCase()]){ vistos[c.toLowerCase()]=1; dl.appendChild(new Option(c)); }
+    if(c && !vistos[c.toLowerCase()]){ vistos[c.toLowerCase()]=1; out.push(c); }
   });
+  return out;
+}
+// Llena un <select> de cargo con la lista + el valor actual + "Otro…"
+function llenarSelectCargo(sel, valor){
+  sel.innerHTML="";
+  sel.appendChild(new Option("\u2014 Cargo \u2014",""));
+  var lista=listaCargos();
+  if(valor && lista.indexOf(valor)<0) lista.push(valor);
+  lista.forEach(function(c){ sel.appendChild(new Option(c,c)); });
+  sel.appendChild(new Option("Otro\u2026","__otro__"));
+  sel.value = valor || "";
+}
+// Si eligen "Otro…", pide el cargo y lo agrega como opción
+function manejarOtroCargo(sel){
+  if(sel.value!=="__otro__") return true;
+  var c=(prompt("Escribe el cargo:")||"").trim();
+  if(!c){ sel.value=""; return false; }
+  var existe=Array.prototype.some.call(sel.options,function(o){return o.value===c;});
+  if(!existe) sel.add(new Option(c,c), sel.options[sel.options.length-1]);
+  sel.value=c; return true;
+}
+
+function poblarCargos(){
+  llenarSelectCargo($("#u-cargo"), $("#u-cargo").value);
   var r=$("#u-perfil"), prev=r.value;
   r.innerHTML="";
   estado.perfiles.forEach(function(p){ r.appendChild(new Option(p.nombre,p.id)); });
@@ -3641,11 +3663,11 @@ function pintarTablaUsuarios(){
     tr.appendChild(td1);
 
     var tdC=document.createElement("td");
-    var inpC=document.createElement("input");
-    inpC.type="text"; inpC.value=u.cargo||""; inpC.placeholder="Cargo";
-    inpC.setAttribute("list","l-cargos"); inpC.style.minWidth="110px";
-    inpC.onchange=function(){ actualizarUsuario(u.correo,{cargo:inpC.value.trim()||null}); };
-    tdC.appendChild(inpC); tr.appendChild(tdC);
+    var selC=document.createElement("select");
+    selC.style.minWidth="130px";
+    llenarSelectCargo(selC, u.cargo||"");
+    selC.onchange=function(){ if(manejarOtroCargo(selC)) actualizarUsuario(u.correo,{cargo:selC.value||null}); };
+    tdC.appendChild(selC); tr.appendChild(tdC);
 
     var td2=document.createElement("td");
     var selPerf=document.createElement("select");
@@ -3701,6 +3723,7 @@ async function quitarUsuario(u){
   aviso("Persona quitada del equipo");
 }
 
+$("#u-cargo").onchange = function(){ manejarOtroCargo(this); };
 $("#u-agregar").onclick = async function(){
   var nombre=$("#u-nombre").value.trim();
   var correo=$("#u-correo").value.trim().toLowerCase();
