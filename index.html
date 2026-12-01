@@ -1181,6 +1181,16 @@ body.solo-lectura .workspace{grid-template-columns:1fr}
 (function(){
 "use strict";
 
+/* La mesa no se muestra dentro de otra página (evita que un sitio ajeno la
+   cargue invisible y engañe al usuario para que haga clic en botones de la
+   mesa). Mientras esté en GitHub Pages no se puede usar la cabecera
+   frame-ancestors; en AWS conviene agregarla y dejar esto como respaldo. */
+if(window.top!==window.self){
+  document.documentElement.style.display="none";
+  try{ window.top.location=window.self.location.href; }catch(e){}
+  return;
+}
+
 /* =====================================================================
    CONFIGURACIÓN — lo único que tienes que editar
    ===================================================================== */
@@ -2008,12 +2018,17 @@ function pintarDetalle(){
       t.scrollIntoView({block:"center",behavior:"smooth"}); t.focus();
     };
     resp.appendChild(b);
-    var a=document.createElement("a");
-    a.className="responder alt";
-    a.href="mailto:"+s.correo+"?subject="+encodeURIComponent("["+s.folio+"] "+s.asunto);
-    a.textContent="Abrir en el correo";
-    a.title="Solo si necesitas escribirle desde Gmail; así no queda registro en el ticket.";
-    resp.appendChild(a);
+    // La dirección puede venir de un correo externo: solo se arma el enlace
+    // si es una dirección simple, y va codificada para que no pueda sumar
+    // destinatarios (?cc=, &bcc=) ni texto al mensaje.
+    if(/^[^\s@?&#%<>"',;:()\[\]\\]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/.test(s.correo)){
+      var a=document.createElement("a");
+      a.className="responder alt";
+      a.href="mailto:"+encodeURIComponent(s.correo)+"?subject="+encodeURIComponent("["+s.folio+"] "+s.asunto);
+      a.textContent="Abrir en el correo";
+      a.title="Solo si necesitas escribirle desde Gmail; así no queda registro en el ticket.";
+      resp.appendChild(a);
+    }
   }
 
   ponerValor("#d-unidad", s.unidad);
