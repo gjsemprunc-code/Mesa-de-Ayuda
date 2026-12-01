@@ -1415,7 +1415,19 @@ $("#btn-salir").onclick = async function(){
   location.reload();
 };
 
-async function revisarSesion(){
+/* Al volver del login de Google, la carga de la página y el evento
+   SIGNED_IN piden revisar la sesión casi a la vez. Si hay una revisión en
+   curso se reutiliza: así arrancar() (y la suscripción en tiempo real)
+   corre una sola vez. */
+var revisionEnCurso = null;
+function revisarSesion(){
+  if(!revisionEnCurso){
+    revisionEnCurso = comprobarSesion().finally(function(){ revisionEnCurso = null; });
+  }
+  return revisionEnCurso;
+}
+
+async function comprobarSesion(){
   var { data } = await SB.auth.getSession();
   if(!data.session) return mostrarAcceso();
 
@@ -1425,16 +1437,17 @@ async function revisarSesion(){
   var { data: perfil, error } = await SB.rpc("mi_perfil");
 
   if(error){
-    // Un error aquí no es un problema de la cuenta: casi siempre falta
-    // ejecutar un script SQL en Supabase. Se muestra la causa real.
+    // Un error aquí no es un problema de la cuenta sino de la base de datos
+    // (función faltante, permisos o conexión). Se muestra la causa real.
     console.error("mi_perfil:", error);
     await SB.auth.signOut();
-    var falta = /mi_perfil|function|does not exist|schema cache|PGRST202/i.test(error.message||"");
+    var falta = /does not exist|schema cache|PGRST202/i.test(error.message||"");
     $("#acceso-error").innerHTML =
       '<div class="acceso-error"><b>No se pudo verificar el acceso.</b><br>'+
       (falta
-        ? 'La base de datos no tiene la función <code>mi_perfil</code>. Ejecuta <b>clasificacion-portal.sql</b> y luego <b>niveles-portal.sql</b> en el SQL Editor de Supabase.'
-        : 'Detalle: '+escHtml(error.message||"error desconocido"))+
+        ? 'La base de datos no encuentra la función <code>mi_perfil</code>. Avisa al administrador de la mesa para que revise los scripts de perfiles en Supabase (y corra <b>auditoria.sql</b>).<br>'
+        : '')+
+      'Detalle: '+escHtml(error.message||"error desconocido")+
       '</div>';
     return mostrarAcceso();
   }
