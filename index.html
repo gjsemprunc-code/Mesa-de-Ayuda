@@ -45,6 +45,7 @@
   --n2:#5236B8;
   --radius:8px;
   --borde-control:#6E778C;
+  --marco:#1E1E4C; --hero:#1E1E4C;
   --sombra:0 1px 2px rgb(26 27 61 / .04), 0 8px 24px rgb(26 27 61 / .05);
   --texto-marco-suave:#B7C3FD; --texto-marco-areas:#D6DCF8;
   --tg-azul:#E6EDFF; --tg-azul-t:#2346C2;
@@ -668,10 +669,81 @@ header h1 span,.quien{color:var(--texto-marco-suave)}
 .chip.e-atencion{color:var(--tg-amarillo-t);background:var(--tg-amarillo)}
 .chip.e-espera{color:var(--tg-celeste-t);background:var(--tg-celeste)}
 .chip.e-Resuelta{color:var(--tg-verde-t);background:var(--tg-verde)}
-/* Poppins es más ancha: el resumen superior conserva una línea por etiqueta */
-.stat{padding:11px 12px}
-.stat span{font-size:11.5px;white-space:nowrap}
-@media(max-width:1250px){.stat span{white-space:normal}}
+
+/* ---- Kit visual MinCiencia · etapa 2: barra lateral y portada ---- */
+#app:not(.oculto){display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--marco);color:#F7F9FC;position:sticky;top:0;height:100vh;overflow-y:auto;
+  display:flex;flex-direction:column;gap:4px;padding:20px 16px;z-index:45}
+.sb-marca{padding:0 8px 12px}
+.sb-marca .logo{height:92px;width:auto;display:block}
+.sb-titulo{margin:0 8px 10px;font-size:16px;font-weight:600;color:#fff;line-height:1.3}
+.sb-titulo small{display:block;font-size:12px;font-weight:500;color:var(--texto-marco-suave)}
+.nav-label{margin:14px 8px 6px;font-size:11px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--texto-marco-suave)}
+.sidebar .tabs{flex-direction:column;gap:4px}
+.sidebar .tabs button,.nav-btn{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;
+  padding:0 12px;border-radius:12px;background:transparent;border:0;color:var(--texto-marco-areas);
+  font-size:14px;font-weight:500;text-align:left}
+.sidebar .tabs button:hover,.nav-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+.sidebar .tabs button[aria-selected="true"]{background:rgba(255,255,255,.14);color:#fff;font-weight:600}
+.sidebar svg,.menu-btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sb-pie{margin-top:auto;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.12);
+  display:flex;flex-direction:column;gap:8px}
+.sidebar .quien{display:block;text-align:left;white-space:normal;padding:0 8px;
+  color:var(--texto-marco-suave)}
+.area{min-width:0;display:flex;flex-direction:column}
+#app header.top{background:var(--surface);color:var(--ink);height:auto;min-height:64px;padding:10px 32px;
+  border-bottom:1px solid var(--line-soft);gap:16px}
+#app header.top h1{font-size:22px;font-weight:600}
+#app header.top #buscar{margin-left:auto;width:min(340px,45%);min-height:44px;padding:0 14px;
+  background:var(--surface);color:var(--ink);border:1px solid var(--borde-control);border-radius:8px}
+#app header.top #buscar::placeholder{color:var(--ink-3)}
+.menu-btn{display:none;align-items:center;justify-content:center;width:44px;height:44px;flex:none;
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px}
+#app main{width:100%;max-width:1440px;padding:32px}
+.capture{top:88px}
+.velo-menu{position:fixed;inset:0;background:rgb(14 14 38 / .45);z-index:44}
+.portal-intro{background:var(--hero);color:#fff;border-radius:24px;padding:28px 32px;box-shadow:var(--sombra)}
+.portal-intro .eyebrow{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--texto-marco-suave)}
+.portal-intro h2{font-size:30px;line-height:1.2;margin:0 0 6px}
+.portal-intro p:not(.eyebrow){color:var(--texto-marco-areas);font-size:14px}
+@media (max-width:1100px){
+  #app:not(.oculto){grid-template-columns:208px minmax(0,1fr)}
+  #app main{padding:24px}
+  #app header.top{padding:10px 24px}
+}
+@media (max-width:900px){
+  #app:not(.oculto){grid-template-columns:minmax(0,1fr)}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:264px;transform:translateX(-100%);
+    transition:transform .2s ease;box-shadow:0 12px 28px rgb(26 27 61 / .25)}
+  #app.menu-abierto .sidebar{transform:none}
+  .menu-btn{display:inline-flex}
+  #app header.top{padding:10px 16px;gap:12px}
+  #app header.top h1{font-size:18px}
+  #app header.top #buscar{width:auto;flex:1;min-width:0}
+  #app main{padding:16px}
+  .portal-intro{padding:22px 20px}
+  .portal-intro h2{font-size:22px}
+}
+/* Cifras del resumen superior: tarjetas que bajan de fila si no caben */
+.workspace{grid-template-columns:340px minmax(0,1fr)}
+.stats-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px;
+  border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+.stat{background:var(--surface);border:1px solid var(--line-soft);border-radius:16px;
+  box-shadow:var(--sombra);padding:12px 14px}
+.stat:last-child{border-right:1px solid var(--line-soft)}
+.stat span{font-size:12px}
+@media (max-width:900px){
+  .workspace{grid-template-columns:minmax(0,1fr)}
+  .stats-strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .stat{padding:10px}
+}
+@media (max-width:520px){
+  .stats-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  header h1 span{display:none}
+}
 </style>
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNiIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjYiIHk9IjYiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgZmlsbD0iIzM4NTJFRiIvPjxyZWN0IHg9IjIwIiB5PSI2IiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiBmaWxsPSIjOUJDMUY3Ii8+PHJlY3QgeD0iNiIgeT0iMjAiIHdpZHRoPSIyMCIgaGVpZ2h0PSI2IiBmaWxsPSIjNkQ5M0YyIi8+PC9zdmc+">
 </head>
@@ -738,6 +810,7 @@ header h1 span,.quien{color:var(--texto-marco-suave)}
 
 <main class="portal-main">
   <div class="portal-intro">
+    <p class="eyebrow">Soporte informático</p>
     <h2>¿En qué te podemos ayudar?</h2>
     <p>Cuéntanos qué necesitas y te respondemos por correo. Aquí mismo puedes seguir el estado de tus solicitudes.</p>
   </div>
@@ -827,20 +900,28 @@ header h1 span,.quien{color:var(--texto-marco-suave)}
 
 <!-- ================= APLICACIÓN ================= -->
 <div id="app" class="oculto">
-<header>
-  <img class="logo" alt="Ministerio de Ciencia, Tecnología, Conocimiento e Innovación">
-  <h1>Mesa de ayuda <span>· Soporte</span></h1>
-  <nav class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-vista="bandeja">Bandeja</button>
-    <button role="tab" aria-selected="false" data-vista="resumen">Resumen</button>
+<aside class="sidebar" id="sidebar" aria-label="Menú de la mesa">
+  <div class="sb-marca"><img class="logo" alt="Ministerio de Ciencia, Tecnología, Conocimiento e Innovación"></div>
+  <p class="sb-titulo">Mesa de ayuda<small>Soporte informático</small></p>
+  <p class="nav-label">Principal</p>
+  <nav class="tabs" role="tablist" aria-orientation="vertical">
+    <button role="tab" aria-selected="true" data-vista="bandeja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4l2 3h4l2-3h4"/><path d="M5.5 5h13L21 13v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z"/></svg>Bandeja</button>
+    <button role="tab" aria-selected="false" data-vista="resumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Resumen</button>
   </nav>
-  <div class="head-right">
-    <input type="text" id="buscar" placeholder="Buscar…" autocomplete="off">
-    <button class="icon-btn" id="btn-exportar">Exportar</button>
-    <button class="icon-btn oculto" id="btn-ajustes">Ajustes</button>
+  <p class="nav-label">Herramientas</p>
+  <button class="nav-btn" id="btn-exportar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Exportar</button>
+  <button class="nav-btn oculto" id="btn-ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
+  <div class="sb-pie">
     <span class="quien" id="quien"></span>
-    <button class="icon-btn" id="btn-salir">Salir</button>
+    <button class="nav-btn salir" id="btn-salir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>Salir</button>
   </div>
+</aside>
+<div class="velo-menu" id="velo-menu" hidden></div>
+<div class="area">
+<header class="top">
+  <button class="menu-btn" id="btn-menu" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <h1 id="titulo-vista">Bandeja</h1>
+  <input type="search" id="buscar" placeholder="Buscar por folio, asunto o persona…" autocomplete="off" aria-label="Buscar solicitudes">
 </header>
 
 <main>
@@ -979,6 +1060,7 @@ header h1 span,.quien{color:var(--texto-marco-suave)}
     </div>
   </section>
 </main>
+</div><!-- /.area -->
 </div>
 
 <!-- ================= DETALLE ================= -->
@@ -1553,8 +1635,9 @@ async function comprobarSesion(){
     return iniciarPortal();
   }
 
+  // En la barra lateral el perfil va en su propia línea: sin el separador inicial
   $("#quien").innerHTML = "<b>"+escHtml(perfil.nombre)+"</b>"+
-    escHtml(etiquetaRol(perfil.rol))+(veTodo()? "" : " · Nivel "+escHtml(perfil.nivel))+
+    escHtml(etiquetaRol(perfil.rol).replace(/^ · /,""))+(veTodo()? "" : " · Nivel "+escHtml(perfil.nivel))+
     // el cargo solo agrega información si dice algo distinto del perfil
     (perfil.cargo && perfil.cargo!==perfil.perfil? " · "+escHtml(perfil.cargo) : "");
   $("#btn-ajustes").classList.toggle("oculto", !esAdmin());
@@ -3903,7 +3986,25 @@ function cambiarVista(v){
     b.setAttribute("aria-selected", b.dataset.vista===v);
   });
   if(v==="resumen") pintarResumen();
+  $("#titulo-vista").textContent = v==="resumen" ? "Resumen" : "Bandeja";
+  menuMovil(false);
 }
+
+/* Menú lateral en pantallas angostas: se abre con el botón de la cabecera
+   y se cierra al elegir algo, tocar fuera o presionar Escape. */
+function menuMovil(abrir){
+  $("#app").classList.toggle("menu-abierto", abrir);
+  $("#velo-menu").hidden = !abrir;
+  $("#btn-menu").setAttribute("aria-expanded", abrir);
+}
+$("#btn-menu").onclick=function(){ menuMovil(!$("#app").classList.contains("menu-abierto")); };
+$("#velo-menu").onclick=function(){ menuMovil(false); };
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape" && $("#app").classList.contains("menu-abierto")) menuMovil(false);
+});
+["#btn-exportar","#btn-ajustes"].forEach(function(sel){
+  $(sel).addEventListener("click",function(){ menuMovil(false); });
+});
 
 function pintar(){
   pintarStats(); pintarFiltros(); pintarLista();
