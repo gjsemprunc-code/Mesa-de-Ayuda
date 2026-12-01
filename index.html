@@ -134,7 +134,8 @@ button{cursor:pointer}
 .glogo img{height:150px;width:auto;max-width:100%;filter:drop-shadow(0 2px 8px rgba(0,0,0,.3))}
 #acceso .gbrand h1{font-size:34px;line-height:1.15;color:#fff;margin:0 0 12px;letter-spacing:-.01em;font-weight:600}
 #acceso .gbrand p{color:#B7C3FD;font-size:15px;line-height:1.55;margin:0 0 26px}
-.gbtn{display:inline-flex;align-items:center;gap:10px;background:var(--surface);color:#1E1E4C;border:none;border-radius:10px;padding:12px 20px;font-weight:600;font-size:15px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+/* El botón de Google es siempre blanco: el acceso es oscuro en ambos temas */
+.gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1E1E4C;border:none;border-radius:10px;padding:12px 20px;font-weight:600;font-size:15px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .gbtn:hover{transform:translateY(-1px)}
 .gverif{display:none;align-items:center;gap:10px;color:#fff;font-size:15px;font-weight:500;padding:12px 0}
 .gverif::before{content:"";width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:gverif-giro .8s linear infinite}
