@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Política de contenido: la página solo carga código, estilos y fuentes de
+     estos orígenes y solo se conecta con Supabase. Si se agrega un servicio
+     nuevo (otra API, otro CDN), hay que sumarlo aquí. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://xmmnjbusqfbglorxzpdg.supabase.co wss://xmmnjbusqfbglorxzpdg.supabase.co; object-src 'none'; base-uri 'none'">
 <title>Mesa de ayuda · Soporte</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1167,7 +1171,12 @@ body.solo-lectura .workspace{grid-template-columns:1fr}
 
 <div id="aviso" role="status"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<!-- Archivo publicado por Supabase (no la versión que minifica el CDN, que
+     puede cambiar). integrity hace que el navegador lo rechace si alguien
+     lo altera. Al subir de versión, recalcular el hash (sha384). -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"
+        integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o"
+        crossorigin="anonymous"></script>
 <script>
 (function(){
 "use strict";
@@ -1891,7 +1900,10 @@ function pintarLista(){
       l1.appendChild(crear("span","nivel"+(s.nivel===2?" n2":""),"N"+s.nivel));
     }
     var canal=crear("span","canal");
-    canal.innerHTML=(ICONOS[s.canal]||ICONOS.Portal)+"<span>"+etiquetaCanal(s.canal)+"</span>";
+    // El ícono sale de la tabla fija; el nombre del canal viene de la base,
+    // así que va como texto: nunca se interpreta como HTML.
+    canal.innerHTML=(ICONOS[s.canal]||ICONOS.Portal)+"<span></span>";
+    canal.lastChild.textContent=etiquetaCanal(s.canal);
     l1.appendChild(canal);
     var sla=estadoSla(s);
     if(sla) l1.appendChild(crear("span","sla sla-"+sla, textoSla(s)));
@@ -3152,8 +3164,16 @@ async function exportar(){
     return fila;
   });
 
+  // Una celda que empieza por = + - @ (o tab/retorno) Excel la toma como
+  // fórmula. El asunto de un correo externo podría traer una: se le antepone
+  // un apóstrofo para que se lea como texto.
+  var celda=function(c){
+    var t=String(c==null?"":c);
+    if(/^[=+\-@\t\r]/.test(t)) t="'"+t;
+    return '"'+t.replace(/"/g,'""')+'"';
+  };
   var csv=[cab].concat(filas).map(function(f){
-    return f.map(function(c){ return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'; }).join(";");
+    return f.map(celda).join(";");
   }).join("\r\n");
 
   var b=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
